@@ -2,6 +2,8 @@
 
 Central aberta para acompanhar riscos de segurança por empresa e projeto. **Nome provisório e produto em desenvolvimento.**
 
+**[Demonstração pública](https://trabalhogh.github.io/scorpion-web-security/)** · [Código no GitHub](https://github.com/TrabalhoGh/scorpion-web-security)
+
 ## Estado do produto
 
 Já funciona: página de apresentação, demonstração somente leitura, cadastro e login, espaços isolados por empresa, projetos, achados, filtros, atualização de status, trilha de auditoria interna e importação de relatórios SARIF 2.1.0. A importação deduplica por ferramenta, projeto, regra, arquivo e título.

@@ -1,5 +1,8 @@
 # Plano de lançamento
 
+**Demonstração pública:** https://trabalhogh.github.io/scorpion-web-security/  
+**Código:** https://github.com/TrabalhoGh/scorpion-web-security
+
 ## Posicionamento
 
 **Promessa atual:** um lugar para organizar achados de segurança, projetos e prioridades.

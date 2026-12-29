@@ -24,7 +24,7 @@ function render() {
   $('#top-avatar').textContent = account ? state.user.name.slice(0, 2).toUpperCase() : 'DE';
   $('#mode-pill').innerHTML = account ? '<i></i> Conta ativa' : '<i></i> Ambiente demonstrativo';
   $('#account-action').textContent = window.SCORPION_STATIC_DEMO ? 'Ver código no GitHub' : account ? 'Sair' : 'Criar conta / Entrar';
-  if (window.SCORPION_STATIC_DEMO) { ['new-finding-top', 'new-finding', 'new-project', 'import-sarif'].forEach(id => { $(`#${id}`).disabled = true; $(`#${id}`).title = 'Disponível na versão local. Esta demonstração é somente leitura.'; }); $('.notice p').textContent = 'Estes dados são fictícios. Esta demonstração pública é somente leitura; explore o fluxo e consulte o código no GitHub.'; }
+  if (window.SCORPION_STATIC_DEMO) { ['new-finding-top', 'new-finding', 'new-project', 'import-sarif'].forEach(id => { $(`#${id}`).hidden = true; }); $('.notice p').textContent = 'Estes dados são fictícios. Esta demonstração pública é somente leitura; explore o fluxo e consulte o código no GitHub.'; }
   $('.notice').style.display = account ? 'none' : '';
   const active = activeFindings();
   $('#nav-count').textContent = active.length;
