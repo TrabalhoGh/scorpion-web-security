@@ -1,0 +1,45 @@
+# Scorpion Web Security
+
+Central aberta para acompanhar riscos de segurança por empresa e projeto. **Nome provisório e produto em desenvolvimento.**
+
+## Estado do produto
+
+Já funciona: página de apresentação, demonstração somente leitura, cadastro e login, espaços isolados por empresa, projetos, achados, filtros, atualização de status, trilha de auditoria interna e importação de relatórios SARIF 2.1.0. A importação deduplica por ferramenta, projeto, regra, arquivo e título.
+
+Ainda não funciona: execução automática de scanners, conectores diretos, equipes e convites, recuperação e verificação de email, relatórios, faturamento e hospedagem de produção. Os nomes das ferramentas na interface indicam fontes possíveis, não conexões ativas.
+
+## Executar localmente
+
+Requer Node.js 20 ou superior. Não há dependências externas.
+
+```bash
+npm test
+npm start
+```
+
+Abra `http://localhost:3000` para a página pública e `http://localhost:3000/app` para o painel. `PORT` muda a porta. O primeiro acesso ao painel mostra dados demonstrativos. Crie uma conta para ter um espaço vazio e persistente. Os dados ficam em `data.json`, ignorado pelo Git.
+
+## Importar SARIF
+
+Em **Achados → Importar SARIF**, selecione um projeto e um arquivo JSON SARIF 2.1.0 de até 1,8 MB. Resultados com nível `error` viram severidade alta, `warning` vira média e os demais viram baixa. Revise a classificação antes de tomar decisões: níveis SARIF não equivalem necessariamente ao risco de negócio.
+
+## API
+
+| Método | Rota | Uso |
+| --- | --- | --- |
+| GET | `/api/bootstrap` | Estado da conta ou demonstração |
+| POST | `/api/auth/register` | Criar empresa e proprietário |
+| POST | `/api/auth/login` | Entrar |
+| POST | `/api/auth/logout` | Sair |
+| POST | `/api/projects` | Criar projeto |
+| POST | `/api/findings` | Registrar achado |
+| PATCH | `/api/findings/:id` | Atualizar status |
+| POST | `/api/import/sarif` | Importar SARIF |
+
+As rotas de alteração exigem sessão. A API usa cookie `HttpOnly` e `SameSite=Lax`, hash de senha com `scrypt`, limitação básica de tentativas de login e escopo por organização. Os testes cobrem isolamento entre empresas, bloqueio de alterações na demo e deduplicação SARIF.
+
+## Limites de segurança
+
+**Não exponha esta versão à internet nem carregue dados sensíveis de clientes.** O arquivo JSON local não é banco transacional nem fornece backup, alta disponibilidade ou criptografia em repouso gerenciada. Ainda faltam verificação de email, recuperação de conta, proteção contra abuso em múltiplas instâncias, gerenciamento de sessões, políticas de retenção, logs operacionais e revisão independente. A trilha de auditoria é interna, sem visualização ou exportação.
+
+Veja [ROADMAP.md](ROADMAP.md) para os critérios de lançamento e [SECURITY.md](SECURITY.md) para reportar falhas. Contribuições são bem-vindas conforme [CONTRIBUTING.md](CONTRIBUTING.md).
