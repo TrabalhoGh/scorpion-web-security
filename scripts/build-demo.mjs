@@ -1,0 +1,31 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const docs = path.join(root, 'docs');
+fs.mkdirSync(path.join(docs, 'app'), { recursive: true });
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const write = (file, value) => fs.writeFileSync(path.join(docs, file), value);
+write('index.html', read('landing.html').replaceAll('href="/landing.css"', 'href="./landing.css"').replaceAll('href="/app"', 'href="./app/"').replaceAll('href="/"', 'href="./"'));
+write('app/index.html', read('index.html').replace('src="/app.js"', 'src="../demo-data.js"></script><script src="../app.js"').replace('href="/styles.css"', 'href="../styles.css"'));
+write('landing.css', read('landing.css'));
+write('styles.css', read('styles.css'));
+write('app.js', read('app.js'));
+write('.nojekyll', '');
+const demo = {
+  mode: 'demo', user: null, organization: { id: 'demo', name: 'Acme Tecnologia' },
+  projects: [
+    { id: 'p1', name: 'Portal do Cliente', environment: 'Produção', status: 'Ativo' },
+    { id: 'p2', name: 'API de Pagamentos', environment: 'Produção', status: 'Ativo' },
+    { id: 'p3', name: 'Infraestrutura Cloud', environment: 'AWS', status: 'Ativo' }
+  ],
+  findings: [
+    { id: 'f1', projectId: 'p2', title: 'Dependência com vulnerabilidade conhecida', category: 'Código e dependências', severity: 'Crítica', status: 'Aberto', source: 'Dados demonstrativos', createdAt: '2026-12-20T12:00:00.000Z' },
+    { id: 'f2', projectId: 'p1', title: 'Cabeçalhos de segurança ausentes', category: 'Testes dinâmicos', severity: 'Alta', status: 'Em análise', source: 'Dados demonstrativos', createdAt: '2026-12-21T12:00:00.000Z' },
+    { id: 'f3', projectId: 'p3', title: 'Permissão IAM excessiva', category: 'Segredos e acessos', severity: 'Alta', status: 'Aberto', source: 'Dados demonstrativos', createdAt: '2026-12-22T12:00:00.000Z' },
+    { id: 'f4', projectId: 'p3', title: 'Contêiner sem limite de privilégios', category: 'Nuvem e contêineres', severity: 'Média', status: 'Resolvido', source: 'Dados demonstrativos', createdAt: '2026-12-23T12:00:00.000Z' }
+  ]
+};
+write('demo-data.js', `window.SCORPION_STATIC_DEMO = ${JSON.stringify(demo)};\n`);
+console.log('Demonstração gerada em docs/');

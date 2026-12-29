@@ -9,7 +9,7 @@ const controls = [
   { icon: '◇', title: 'Conformidade', text: 'Organize evidências e ações alinhadas às boas práticas e à legislação.', tools: 'OWASP Top 10 · Zero Trust · LGPD' }
 ];
 const sevColor = { 'Crítica': '#e96a63', 'Alta': '#f39a5c', 'Média': '#dfbe58', 'Baixa': '#68a5c8' };
-async function api(url, options = {}) { const response = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options }); const data = await response.json(); if (!response.ok) throw Error(data.error || 'Falha na solicitação'); return data; }
+async function api(url, options = {}) { if (window.SCORPION_STATIC_DEMO) { if (url === '/api/bootstrap') return structuredClone(window.SCORPION_STATIC_DEMO); throw Error('A demonstração pública é somente leitura. O código está disponível no GitHub.'); } const response = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options }); const data = await response.json(); if (!response.ok) throw Error(data.error || 'Falha na solicitação'); return data; }
 async function load() { Object.assign(state, await api('/api/bootstrap')); render(); }
 function projectName(id) { return state.projects.find(p => p.id === id)?.name || 'Projeto'; }
 function activeFindings() { return state.findings.filter(f => f.status !== 'Resolvido'); }
@@ -23,7 +23,8 @@ function render() {
   $('#profile-initial').textContent = account ? state.user.name.slice(0, 2).toUpperCase() : 'DE';
   $('#top-avatar').textContent = account ? state.user.name.slice(0, 2).toUpperCase() : 'DE';
   $('#mode-pill').innerHTML = account ? '<i></i> Conta ativa' : '<i></i> Ambiente demonstrativo';
-  $('#account-action').textContent = account ? 'Sair' : 'Criar conta / Entrar';
+  $('#account-action').textContent = window.SCORPION_STATIC_DEMO ? 'Ver código no GitHub' : account ? 'Sair' : 'Criar conta / Entrar';
+  if (window.SCORPION_STATIC_DEMO) { ['new-finding-top', 'new-finding', 'new-project', 'import-sarif'].forEach(id => { $(`#${id}`).disabled = true; $(`#${id}`).title = 'Disponível na versão local. Esta demonstração é somente leitura.'; }); $('.notice p').textContent = 'Estes dados são fictícios. Esta demonstração pública é somente leitura; explore o fluxo e consulte o código no GitHub.'; }
   $('.notice').style.display = account ? 'none' : '';
   const active = activeFindings();
   $('#nav-count').textContent = active.length;
@@ -43,7 +44,7 @@ function render() {
 function renderFindings() {
   const query = $('#search').value.toLocaleLowerCase('pt-BR'); const sev = $('#severity-filter').value; const status = $('#status-filter').value;
   const filtered = state.findings.filter(f => (!query || `${f.title} ${projectName(f.projectId)} ${f.category}`.toLocaleLowerCase('pt-BR').includes(query)) && (!sev || f.severity === sev) && (!status || f.status === status));
-  $('#findings-table').innerHTML = `<div class="table-head"><span>Achado</span><span>Projeto</span><span>Severidade</span><span>Origem</span><span>Status</span></div>${filtered.map(f => `<div class="table-row"><div class="finding-title">${esc(f.title)}<span class="finding-sub">${esc(f.category)}</span></div><span>${esc(projectName(f.projectId))}</span><span class="badge ${f.severity}">${f.severity}</span><span title="${esc(f.source)}">${esc(f.source)}</span><select data-finding="${esc(f.id)}" aria-label="Status de ${esc(f.title)}">${['Aberto', 'Em análise', 'Resolvido'].map(s => `<option ${s === f.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('') || '<div class="empty">Nenhum achado encontrado.</div>'}`;
+  $('#findings-table').innerHTML = `<div class="table-head"><span>Achado</span><span>Projeto</span><span>Severidade</span><span>Origem</span><span>Status</span></div>${filtered.map(f => `<div class="table-row"><div class="finding-title">${esc(f.title)}<span class="finding-sub">${esc(f.category)}</span></div><span>${esc(projectName(f.projectId))}</span><span class="badge ${f.severity}">${f.severity}</span><span title="${esc(f.source)}">${esc(f.source)}</span><select data-finding="${esc(f.id)}" aria-label="Status de ${esc(f.title)}" ${window.SCORPION_STATIC_DEMO ? 'disabled' : ''}>${['Aberto', 'Em análise', 'Resolvido'].map(s => `<option ${s === f.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('') || '<div class="empty">Nenhum achado encontrado.</div>'}`;
 }
 function renderProjects() { $('#projects-list').innerHTML = state.projects.map(p => `<article class="project-card"><div class="project-icon">▧</div><h2>${esc(p.name)}</h2><p>${esc(p.environment)} · ${esc(p.status)}</p><footer><span>${state.findings.filter(f => f.projectId === p.id && f.status !== 'Resolvido').length} riscos ativos</span><strong>● Monitorado</strong></footer></article>`).join(''); }
 function renderControls() { $('#controls-list').innerHTML = controls.map(c => `<article class="control-card"><div class="control-icon">${c.icon}</div><h2>${c.title}</h2><p>${c.text}</p><small>${c.tools}</small></article>`).join(''); }
@@ -85,7 +86,7 @@ function openAuth(mode = 'register') {
   $('#auth-fields').innerHTML = `${mode === 'register' ? '<label class="field"><span>Seu nome</span><input name="name" autocomplete="name" required maxlength="80"></label><label class="field"><span>Nome da empresa</span><input name="organization" autocomplete="organization" required maxlength="80"></label>' : ''}<label class="field"><span>Email profissional</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label><label class="field"><span>Senha${mode === 'register' ? ' (mínimo de 12 caracteres)' : ''}</span><input name="password" type="password" autocomplete="${mode === 'register' ? 'new-password' : 'current-password'}" required minlength="${mode === 'register' ? '12' : '1'}" maxlength="128"></label>`;
   $('#auth-modal').showModal();
 }
-$('#account-action').addEventListener('click', async () => { if (state.mode === 'account') { await api('/api/auth/logout', { method: 'POST' }); await load(); navigate('overview'); } else openAuth('register'); });
+$('#account-action').addEventListener('click', async () => { if (window.SCORPION_STATIC_DEMO) { location.href = 'https://github.com/TrabalhoGh/scorpion-web-security'; return; } if (state.mode === 'account') { await api('/api/auth/logout', { method: 'POST' }); await load(); navigate('overview'); } else openAuth('register'); });
 $('#close-auth').onclick = () => $('#auth-modal').close();
 $('#switch-auth').onclick = () => { const next = $('#auth-modal').dataset.mode === 'register' ? 'login' : 'register'; $('#auth-modal').close(); openAuth(next); };
 $('#auth-form').addEventListener('submit', async event => {

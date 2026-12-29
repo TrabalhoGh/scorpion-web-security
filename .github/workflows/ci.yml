@@ -11,5 +11,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - run: npm run build:demo
+      - run: git diff --exit-code -- docs/app.js docs/app/index.html docs/demo-data.js docs/index.html docs/landing.css docs/styles.css
       - run: node --check app.js
       - run: node --check platform.js

@@ -19,6 +19,8 @@ npm start
 
 Abra `http://localhost:3000` para a página pública e `http://localhost:3000/app` para o painel. `PORT` muda a porta. O primeiro acesso ao painel mostra dados demonstrativos. Crie uma conta para ter um espaço vazio e persistente. Os dados ficam em `data.json`, ignorado pelo Git.
 
+Para gerar a demonstração estática do GitHub Pages, rode `npm run build:demo`. O resultado fica em `docs/`, com dados fictícios e ações de escrita desativadas. Essa demonstração não é a aplicação com contas.
+
 ## Importar SARIF
 
 Em **Achados → Importar SARIF**, selecione um projeto e um arquivo JSON SARIF 2.1.0 de até 1,8 MB. Resultados com nível `error` viram severidade alta, `warning` vira média e os demais viram baixa. Revise a classificação antes de tomar decisões: níveis SARIF não equivalem necessariamente ao risco de negócio.
