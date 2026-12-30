@@ -7,7 +7,8 @@
     "start": "node platform.js",
     "test": "node --test",
     "build:demo": "node scripts/build-demo.mjs",
-    "build:hosted": "node scripts/build-hosted.mjs"
+    "build:hosted": "node scripts/build-hosted.mjs",
+    "build:brand": "node scripts/render-brand.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -16,6 +17,7 @@
     "@supabase/supabase-js": "2.121.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "esbuild": "0.28.2"
   }
 }

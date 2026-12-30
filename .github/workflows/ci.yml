@@ -12,6 +12,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm run build:brand
+      - run: git diff --exit-code -- assets/brand-mark.png
       - run: npm test
       - run: npm run build:demo
       - run: npm run build:hosted

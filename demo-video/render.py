@@ -31,9 +31,10 @@ def base():
 def title(text, subtitle):
     image = base()
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((66, 60, 112, 106), radius=10, outline=GREEN, width=3)
-    draw.text((79, 63), 'S', font=font(31, True), fill='white')
-    draw.text((128, 66), 'SCORPION WEB SECURITY', font=font(23, True), fill='white')
+    mark = Image.open(ROOT.parent / 'assets' / 'brand-mark.png').convert('RGBA')
+    mark.thumbnail((70, 70), Image.Resampling.LANCZOS)
+    image.paste(mark, (58, 46), mark)
+    draw.text((143, 66), 'SCORPION WEB SECURITY', font=font(23, True), fill='white')
     draw.rounded_rectangle((70, 244, 196, 279), radius=18, fill='#174a42')
     draw.text((89, 252), 'DEMO', font=font(16, True), fill=GREEN)
     draw.text((70, 307), text, font=font(57, True), fill='white')

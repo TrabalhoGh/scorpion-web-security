@@ -29,6 +29,8 @@ Para gerar a demonstração estática do GitHub Pages, rode `npm run build:demo`
 
 O vídeo curto em `demo-video/scorpion-demo.mp4` usa capturas reais dessa demonstração, sem dados de clientes e sem áudio. O roteiro e as capturas estão em `demo-video/`.
 
+O símbolo da marca está em `assets/brand-mark.svg`. `npm run build:brand` gera a versão PNG usada no vídeo. O nome comercial ainda é provisório.
+
 ## Importar SARIF
 
 Em **Achados → Importar relatório**, selecione um projeto e um arquivo de até 1,8 MB. Os formatos aceitos estão na [matriz de integrações](docs/integracoes.md). Os adaptadores preservam a severidade e a categoria quando disponíveis. Para SARIF genérico, `error` vira alta, `warning` vira média e os demais viram baixa. Revise a classificação antes de tomar decisões: a severidade técnica não equivale necessariamente ao risco de negócio.
