@@ -1,4 +1,5 @@
 import { normalizeScannerReport, parseScannerText } from './scanner-adapters.js';
+import { createFindingsCsv } from './reporting.js';
 const state = { projects: [], findings: [], organization: null, user: null, mode: 'demo', view: 'overview' };
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -43,9 +44,12 @@ function render() {
   $('#recent-findings').innerHTML = state.findings.length ? state.findings.slice(0, 4).map(f => `<div class="finding-row"><div class="finding-title">${esc(f.title)}<span class="finding-sub">${esc(projectName(f.projectId))} · ${esc(f.category)}</span></div><span class="badge ${f.severity}">${f.severity}</span><span class="status ${f.status.replace(' ', '-')}">${f.status}</span><span>${new Date(f.createdAt).toLocaleDateString('pt-BR')}</span></div>`).join('') : '<div class="empty">Nenhum achado registrado.</div>';
   renderFindings(); renderProjects(); renderControls();
 }
-function renderFindings() {
+function visibleFindings() {
   const query = $('#search').value.toLocaleLowerCase('pt-BR'); const sev = $('#severity-filter').value; const status = $('#status-filter').value;
-  const filtered = state.findings.filter(f => (!query || `${f.title} ${projectName(f.projectId)} ${f.category}`.toLocaleLowerCase('pt-BR').includes(query)) && (!sev || f.severity === sev) && (!status || f.status === status));
+  return state.findings.filter(f => (!query || `${f.title} ${projectName(f.projectId)} ${f.category}`.toLocaleLowerCase('pt-BR').includes(query)) && (!sev || f.severity === sev) && (!status || f.status === status));
+}
+function renderFindings() {
+  const filtered = visibleFindings();
   $('#findings-table').innerHTML = `<div class="table-head"><span>Achado</span><span>Projeto</span><span>Severidade</span><span>Origem</span><span>Status</span></div>${filtered.map(f => `<div class="table-row"><div class="finding-title">${esc(f.title)}<span class="finding-sub">${esc(f.category)}</span></div><span>${esc(projectName(f.projectId))}</span><span class="badge ${f.severity}">${f.severity}</span><span title="${esc(f.source)}">${esc(f.source)}</span><select data-finding="${esc(f.id)}" aria-label="Status de ${esc(f.title)}" ${window.SCORPION_STATIC_DEMO ? 'disabled' : ''}>${['Aberto', 'Em análise', 'Resolvido'].map(s => `<option ${s === f.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('') || '<div class="empty">Nenhum achado encontrado.</div>'}`;
 }
 function renderProjects() { $('#projects-list').innerHTML = state.projects.map(p => `<article class="project-card"><div class="project-icon">▧</div><h2>${esc(p.name)}</h2><p>${esc(p.environment)} · ${esc(p.status)}</p><footer><span>${state.findings.filter(f => f.projectId === p.id && f.status !== 'Resolvido').length} riscos ativos</span><strong>● Monitorado</strong></footer></article>`).join(''); }
@@ -80,6 +84,14 @@ $('#findings-table').addEventListener('change', async event => {
   catch (error) { alert(error.message); await load(); }
 });
 ['search', 'severity-filter', 'status-filter'].forEach(id => $(`#${id}`).addEventListener(id === 'search' ? 'input' : 'change', renderFindings));
+$('#export-csv').onclick = () => {
+  const csv = createFindingsCsv(visibleFindings(), state.projects);
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url; link.download = `scorpion-achados-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
 function openAuth(mode = 'register') {
   $('#auth-modal').dataset.mode = mode; $('#auth-error').textContent = '';
   $('#auth-title').textContent = mode === 'register' ? 'Criar conta' : 'Entrar';
@@ -96,23 +108,41 @@ $('#auth-form').addEventListener('submit', async event => {
   try { const result = await api(`/api/auth/${mode}`, { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))) }); $('#auth-modal').close(); await load(); navigate('overview'); if (result.pending) alert('Confira seu email e confirme a conta antes de entrar.'); }
   catch (error) { $('#auth-error').textContent = error.message; }
 });
+let pendingImport = null;
+const resetImport = () => { pendingImport = null; $('#import-form').reset(); $('#import-preview').hidden = true; $('#import-preview').innerHTML = ''; $('#import-submit').disabled = true; $('#import-error').textContent = ''; };
 $('#import-sarif').onclick = () => {
   if (state.mode !== 'account') return openAuth('register');
   if (!state.projects.length) { navigate('projects'); return openModal('project'); }
-  $('#import-error').textContent = '';
+  resetImport();
   $('#import-project').innerHTML = state.projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   $('#import-modal').showModal();
 };
-$('#close-import').onclick = $('#cancel-import').onclick = () => $('#import-modal').close();
+$('#close-import').onclick = $('#cancel-import').onclick = () => { $('#import-modal').close(); resetImport(); };
+$('#import-form').elements.report.addEventListener('change', async event => {
+  pendingImport = null; $('#import-submit').disabled = true; $('#import-preview').hidden = true; $('#import-error').textContent = '';
+  const file = event.currentTarget.files[0];
+  if (!file) return;
+  if (file.size > 1_800_000) { $('#import-error').textContent = 'Escolha um arquivo menor que 1,8 MB.'; return; }
+  try {
+    const normalized = normalizeScannerReport(parseScannerText(await file.text()));
+    if (event.currentTarget.files[0] !== file) return;
+    if (normalized.report.runs.length > 100) throw Error('O relatório tem mais de 100 execuções. Divida o arquivo.');
+    const count = normalized.report.runs.reduce((sum, run) => sum + (Array.isArray(run.results) ? run.results.length : 0), 0);
+    if (!count) throw Error('Nenhum achado de segurança foi encontrado nesse arquivo.');
+    pendingImport = normalized.report;
+    $('#import-preview').innerHTML = `<strong>${esc(normalized.format)}</strong><span>${count} resultado(s) detectado(s) · até ${Math.min(count, 200)} serão processados.</span>${count > 200 ? '<small>Divida o relatório para importar os demais resultados.</small>' : ''}`;
+    $('#import-preview').hidden = false;
+    $('#import-submit').disabled = false;
+  } catch (error) { $('#import-error').textContent = error.message; }
+});
 $('#import-form').addEventListener('submit', async event => {
   event.preventDefault();
-  const file = event.currentTarget.elements.report.files[0];
-  if (!file || file.size > 1_800_000) { $('#import-error').textContent = 'Escolha um arquivo menor que 1,8 MB.'; return; }
+  if (!pendingImport) { $('#import-error').textContent = 'Selecione um relatório válido.'; return; }
+  $('#import-submit').disabled = true;
   try {
-    const { report } = normalizeScannerReport(parseScannerText(await file.text()));
-    const result = await api('/api/import/sarif', { method: 'POST', body: JSON.stringify({ projectId: event.currentTarget.elements.projectId.value, report }) });
-    $('#import-modal').close(); event.currentTarget.reset(); await load();
+    const result = await api('/api/import/sarif', { method: 'POST', body: JSON.stringify({ projectId: event.currentTarget.elements.projectId.value, report: pendingImport }) });
+    $('#import-modal').close(); resetImport(); await load();
     alert(`${result.imported} achado(s) importado(s). ${result.skipped} ignorado(s).`);
-  } catch (error) { $('#import-error').textContent = error.message; }
+  } catch (error) { $('#import-error').textContent = error.message; $('#import-submit').disabled = false; }
 });
 load().catch(error => { $('.content').innerHTML = `<div class="empty">Não foi possível carregar o painel: ${esc(error.message)}</div>`; });

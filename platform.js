@@ -64,11 +64,13 @@ export async function handleRequest(req, res) {
       if (req.method === 'POST' && url.pathname === '/api/import/sarif') {
         const data = await input(req, 2_000_000);
         if (!db.projects.some(p => p.id === data.projectId && p.organizationId === tenant)) throw error(400, 'Projeto inválido.');
-        if (data.report?.version !== '2.1.0' || !Array.isArray(data.report.runs)) throw error(400, 'Relatório SARIF 2.1.0 inválido.');
-        let imported = 0, skipped = 0;
-        for (const run of data.report.runs.slice(0, 20)) {
+        if (data.report?.version !== '2.1.0' || !Array.isArray(data.report.runs) || data.report.runs.length > 100 || !data.report.runs.every(run => run && typeof run === 'object')) throw error(400, 'Relatório SARIF 2.1.0 inválido ou com execuções demais.');
+        let imported = 0, skipped = 0, processed = 0;
+        for (const run of data.report.runs) {
           const source = clean(run.tool?.driver?.name, 80) || 'SARIF';
-          for (const result of (Array.isArray(run.results) ? run.results : []).slice(0, 500)) {
+          for (const result of (Array.isArray(run.results) ? run.results : [])) {
+            if (processed++ >= 200) { skipped++; continue; }
+            if (!result || typeof result !== 'object') { skipped++; continue; }
             const title = clean(result.message?.text || result.ruleId, 120);
             if (!title) { skipped++; continue; }
             const location = clean(result.locations?.[0]?.physicalLocation?.artifactLocation?.uri, 300);
@@ -88,7 +90,7 @@ export async function handleRequest(req, res) {
       throw error(404, 'Rota não encontrada.');
     }
     if (!['GET', 'HEAD'].includes(req.method)) throw error(405, 'Método não permitido.');
-    const files = { '/': ['landing.html', 'text/html'], '/app': ['index.html', 'text/html'], '/styles.css': ['styles.css', 'text/css'], '/premium.css': ['premium.css', 'text/css'], '/brand-mark.svg': ['assets/brand-mark.svg', 'image/svg+xml'], '/app.js': ['app.js', 'text/javascript'], '/scanner-adapters.js': ['scanner-adapters.js', 'text/javascript'], '/landing.css': ['landing.css', 'text/css'], '/demo.mp4': ['demo-video/scorpion-demo.mp4', 'video/mp4'], '/demo-poster.png': ['demo-video/frames/01-overview.png', 'image/png'] };
+    const files = { '/': ['landing.html', 'text/html'], '/app': ['index.html', 'text/html'], '/styles.css': ['styles.css', 'text/css'], '/premium.css': ['premium.css', 'text/css'], '/brand-mark.svg': ['assets/brand-mark.svg', 'image/svg+xml'], '/app.js': ['app.js', 'text/javascript'], '/scanner-adapters.js': ['scanner-adapters.js', 'text/javascript'], '/reporting.js': ['reporting.js', 'text/javascript'], '/landing.css': ['landing.css', 'text/css'], '/demo.mp4': ['demo-video/scorpion-demo.mp4', 'video/mp4'], '/demo-poster.png': ['demo-video/frames/01-overview.png', 'image/png'] };
     const entry = files[url.pathname]; if (!entry) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': `${entry[1]}; charset=utf-8`, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" });
     if (req.method === 'HEAD') return res.end(); fs.createReadStream(path.join(root, entry[0])).pipe(res);

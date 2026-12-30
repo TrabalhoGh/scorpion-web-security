@@ -8,7 +8,7 @@ Código sob [licença MIT](LICENSE). O uso das marcas e nomes de ferramentas cit
 
 ## Estado do produto
 
-Já funciona: página de apresentação, demonstração pública somente leitura, cadastro e login na versão local, espaços isolados por empresa, projetos, achados, filtros, atualização de status, trilha de auditoria interna e importação de relatórios SARIF 2.1.0, Semgrep, Trivy, ZAP, Snyk, SonarQube, GuardDuty e Falco. A importação deduplica por ferramenta, projeto, regra, local e título. A versão hospedada em `/beta/` está em validação e ainda não deve receber dados reais.
+Já funciona: página de apresentação, demonstração pública somente leitura, cadastro e login na versão local, espaços isolados por empresa, projetos, achados, filtros, atualização de status, exportação CSV e importação de relatórios SARIF 2.1.0, Semgrep, Trivy, ZAP, Snyk, SonarQube, GuardDuty e Falco. A importação mostra uma prévia, limita cada operação a 200 resultados e deduplica por ferramenta, projeto, regra, local e título. A versão hospedada em `/beta/` está em validação e ainda não deve receber dados reais.
 
 Ainda não funciona: execução automática de scanners, conectores diretos, equipes e convites, recuperação de senha na versão local, relatórios, faturamento e hospedagem de produção. Os nomes das ferramentas na interface indicam fontes possíveis, não conexões ativas.
 
@@ -36,6 +36,8 @@ O símbolo da marca está em `assets/brand-mark.svg`. `npm run build:brand` gera
 Em **Achados → Importar relatório**, selecione um projeto e um arquivo de até 1,8 MB. Os formatos aceitos estão na [matriz de integrações](docs/integracoes.md). Os adaptadores preservam a severidade e a categoria quando disponíveis. Para SARIF genérico, `error` vira alta, `warning` vira média e os demais viram baixa. Revise a classificação antes de tomar decisões: a severidade técnica não equivale necessariamente ao risco de negócio.
 
 Esta integração **recebe arquivos gerados por scanners autorizados**. O produto não inicia varreduras, não acessa repositórios ou redes e não possui conexão com APIs comerciais dessas ferramentas. Campos de evidência e valores de segredos do Trivy não são copiados para o achado; ainda assim, não carregue relatórios sensíveis nesta beta.
+
+O botão **Exportar CSV** baixa apenas os achados visíveis após os filtros. A exportação neutraliza células que poderiam ser interpretadas como fórmulas por planilhas.
 
 ## API
 

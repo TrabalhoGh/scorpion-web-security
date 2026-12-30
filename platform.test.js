@@ -42,5 +42,9 @@ test('demonstração é somente leitura e contas ficam isoladas', async () => {
     assert.equal(imported.length, 3);
     assert.equal(imported[0].severity, 'Crítica');
     assert.equal(imported[0].source, 'Trivy');
+    const many = { version: '2.1.0', runs: [{ tool: { driver: { name: 'Teste' } }, results: Array.from({ length: 201 }, (_, i) => ({ ruleId: `R${i}`, message: { text: `Achado ${i}` } })) }] };
+    const limited = await call('POST', '/api/import/sarif', { projectId: project.body.id, report: many }, cookieA);
+    assert.equal(limited.body.imported, 200);
+    assert.equal(limited.body.skipped, 1);
   } finally { if (fs.existsSync(dataFile)) fs.unlinkSync(dataFile); }
 });

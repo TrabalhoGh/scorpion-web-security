@@ -29,15 +29,16 @@ async function bootstrap() {
 }
 
 async function importSarif({ projectId, report }) {
-  if (report?.version !== '2.1.0' || !Array.isArray(report.runs)) throw Error('Relatório SARIF 2.1.0 inválido.');
+  if (report?.version !== '2.1.0' || !Array.isArray(report.runs) || report.runs.length > 100 || !report.runs.every(run => run && typeof run === 'object')) throw Error('Relatório SARIF 2.1.0 inválido ou com execuções demais.');
   const project = value(await supabase.from('projects').select('id').eq('id', projectId).eq('organization_id', organization.id).maybeSingle());
   if (!project) throw Error('Projeto inválido.');
   let imported = 0, skipped = 0, processed = 0;
   const seen = new Set();
-  for (const run of report.runs.slice(0, 20)) {
+  for (const run of report.runs) {
     const source = String(run.tool?.driver?.name || 'SARIF').trim().slice(0, 80) || 'SARIF';
     for (const result of (Array.isArray(run.results) ? run.results : [])) {
       if (processed++ >= 200) { skipped++; continue; }
+      if (!result || typeof result !== 'object') { skipped++; continue; }
       const title = String(result.message?.text || result.ruleId || '').trim().slice(0, 120);
       if (!title) { skipped++; continue; }
       const location = String(result.locations?.[0]?.physicalLocation?.artifactLocation?.uri || '').slice(0, 300);

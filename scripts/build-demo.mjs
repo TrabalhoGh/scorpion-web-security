@@ -8,7 +8,7 @@ fs.mkdirSync(path.join(docs, 'app'), { recursive: true });
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const write = (file, value) => fs.writeFileSync(path.join(docs, file), value);
 write('index.html', read('landing.html').replaceAll('href="/landing.css?v=2"', 'href="./landing.css?v=2"').replaceAll('href="/app"', 'href="./app/"').replaceAll('href="/demo.mp4"', 'href="./demo.mp4"').replaceAll('src="/demo.mp4"', 'src="./demo.mp4"').replaceAll('poster="/demo-poster.png"', 'poster="./demo-poster.png"').replaceAll('href="/brand-mark.svg"', 'href="./brand-mark.svg"').replaceAll('src="/brand-mark.svg"', 'src="./brand-mark.svg"').replaceAll('href="/"', 'href="./"'));
-write('app/index.html', read('index.html').replace('src="/app.js"', 'src="../demo-data.js"></script><script src="../app.js"').replace('href="/styles.css"', 'href="../styles.css"').replace('href="/premium.css?v=3"', 'href="../premium.css?v=3"').replaceAll('href="/brand-mark.svg"', 'href="../brand-mark.svg"').replaceAll('src="/brand-mark.svg"', 'src="../brand-mark.svg"'));
+write('app/index.html', read('index.html').replace('src="/app.js"', 'src="../demo-data.js"></script><script src="../app.js"').replace('href="/styles.css"', 'href="../styles.css"').replace('href="/premium.css?v=4"', 'href="../premium.css?v=4"').replaceAll('href="/brand-mark.svg"', 'href="../brand-mark.svg"').replaceAll('src="/brand-mark.svg"', 'src="../brand-mark.svg"'));
 write('landing.css', read('landing.css'));
 write('styles.css', read('styles.css'));
 write('premium.css', read('premium.css'));
@@ -18,6 +18,7 @@ fs.copyFileSync(path.join(root, 'demo-video', 'scorpion-demo.mp4'), path.join(do
 fs.copyFileSync(path.join(root, 'demo-video', 'frames', '01-overview.png'), path.join(docs, 'demo-poster.png'));
 write('app.js', read('app.js'));
 write('scanner-adapters.js', read('scanner-adapters.js'));
+write('reporting.js', read('reporting.js'));
 write('.nojekyll', '');
 const demo = {
   mode: 'demo', user: null, organization: { id: 'demo', name: 'Acme Tecnologia' },
