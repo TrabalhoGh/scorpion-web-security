@@ -13,6 +13,7 @@ write('landing.css', read('landing.css'));
 write('styles.css', read('styles.css'));
 write('premium.css', read('premium.css'));
 write('brand-mark.svg', read('assets/brand-mark.svg'));
+write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://trabalhogh.github.io/scorpion-web-security/</loc></url><url><loc>https://trabalhogh.github.io/scorpion-web-security/app/</loc></url></urlset>\n');
 fs.copyFileSync(path.join(root, 'demo-video', 'scorpion-demo.mp4'), path.join(docs, 'demo.mp4'));
 fs.copyFileSync(path.join(root, 'demo-video', 'frames', '01-overview.png'), path.join(docs, 'demo-poster.png'));
 write('app.js', read('app.js'));
