@@ -1,13 +1,13 @@
-import { normalizeScannerReport } from './scanner-adapters.js';
+import { normalizeScannerReport, parseScannerText } from './scanner-adapters.js';
 const state = { projects: [], findings: [], organization: null, user: null, mode: 'demo', view: 'overview' };
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const controls = [
-  { icon: '⌘', title: 'Código e dependências', text: 'Centralize falhas no código-fonte, bibliotecas externas e imagens Docker.', tools: 'SonarQube · Snyk · Semgrep · Trivy' },
-  { icon: '◎', title: 'Testes dinâmicos', text: 'Acompanhe vulnerabilidades encontradas em aplicações em execução.', tools: 'OWASP ZAP · Burp Suite · Nmap' },
-  { icon: '♙', title: 'Segredos e acessos', text: 'Revise credenciais, permissões e políticas de acesso aos sistemas.', tools: 'Vault · AWS Secrets Manager · IAM' },
-  { icon: '▥', title: 'Nuvem e contêineres', text: 'Monitore riscos em infraestrutura, clusters e servidores em nuvem.', tools: 'Falco · Wiz · GuardDuty · Prisma Cloud' },
-  { icon: '◇', title: 'Conformidade', text: 'Organize evidências e ações alinhadas às boas práticas e à legislação.', tools: 'OWASP Top 10 · Zero Trust · LGPD' }
+  { icon: '⌘', title: 'Código e dependências', text: 'Centralize falhas no código-fonte, bibliotecas externas e imagens Docker.', tools: 'Semgrep · Trivy · Snyk · SonarQube', importable: true },
+  { icon: '◎', title: 'Testes dinâmicos', text: 'Acompanhe vulnerabilidades encontradas em aplicações em execução.', tools: 'OWASP ZAP', importable: true },
+  { icon: '♙', title: 'Segredos e acessos', text: 'Revise credenciais, permissões e políticas de acesso aos sistemas.', tools: 'Trivy Secrets', importable: true },
+  { icon: '▥', title: 'Nuvem e contêineres', text: 'Monitore riscos em infraestrutura, clusters e servidores em nuvem.', tools: 'Trivy · Falco · GuardDuty', importable: true },
+  { icon: '◇', title: 'Conformidade', text: 'Organize evidências e ações alinhadas às boas práticas e à legislação.', tools: 'OWASP Top 10 · Zero Trust · LGPD', importable: false }
 ];
 const sevColor = { 'Crítica': '#e96a63', 'Alta': '#f39a5c', 'Média': '#dfbe58', 'Baixa': '#68a5c8' };
 async function api(url, options = {}) { if (window.SCORPION_STATIC_DEMO) { if (url === '/api/bootstrap') return structuredClone(window.SCORPION_STATIC_DEMO); throw Error('A demonstração pública é somente leitura. O código está disponível no GitHub.'); } if (window.SCORPION_HOSTED_ADAPTER) return window.SCORPION_HOSTED_ADAPTER(url, options); if (location.pathname.includes('/beta/')) throw Error('A beta não conseguiu iniciar o cliente hospedado. Tente atualizar a página.'); const response = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options }); const data = await response.json(); if (!response.ok) throw Error(data.error || 'Falha na solicitação'); return data; }
@@ -49,7 +49,7 @@ function renderFindings() {
   $('#findings-table').innerHTML = `<div class="table-head"><span>Achado</span><span>Projeto</span><span>Severidade</span><span>Origem</span><span>Status</span></div>${filtered.map(f => `<div class="table-row"><div class="finding-title">${esc(f.title)}<span class="finding-sub">${esc(f.category)}</span></div><span>${esc(projectName(f.projectId))}</span><span class="badge ${f.severity}">${f.severity}</span><span title="${esc(f.source)}">${esc(f.source)}</span><select data-finding="${esc(f.id)}" aria-label="Status de ${esc(f.title)}" ${window.SCORPION_STATIC_DEMO ? 'disabled' : ''}>${['Aberto', 'Em análise', 'Resolvido'].map(s => `<option ${s === f.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('') || '<div class="empty">Nenhum achado encontrado.</div>'}`;
 }
 function renderProjects() { $('#projects-list').innerHTML = state.projects.map(p => `<article class="project-card"><div class="project-icon">▧</div><h2>${esc(p.name)}</h2><p>${esc(p.environment)} · ${esc(p.status)}</p><footer><span>${state.findings.filter(f => f.projectId === p.id && f.status !== 'Resolvido').length} riscos ativos</span><strong>● Monitorado</strong></footer></article>`).join(''); }
-function renderControls() { $('#controls-list').innerHTML = controls.map(c => `<article class="control-card"><div class="control-icon">${c.icon}</div><h2>${c.title}</h2><p>${c.text}</p><small>${c.tools}</small></article>`).join(''); }
+function renderControls() { $('#controls-list').innerHTML = controls.map(c => `<article class="control-card"><div class="control-icon">${c.icon}</div><h2>${c.title}</h2><p>${c.text}</p><span class="integration-state">${c.importable ? 'Importação de relatório' : 'Referências de trabalho'}</span><small>${c.tools}</small></article>`).join(''); }
 function navigate(view) { state.view = view; document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === `${view}-view`)); document.querySelectorAll('.nav').forEach(el => el.classList.toggle('active', el.dataset.view === view)); $('#crumb').textContent = ({ overview: 'Visão geral', findings: 'Achados', projects: 'Projetos', controls: 'Controles' })[view]; window.scrollTo({ top: 0, behavior: 'smooth' }); }
 function field(label, name, type = 'text', options = []) { return `<label class="field"><span>${label}</span>${type === 'select' ? `<select name="${name}" required>${options.map(([value, text]) => `<option value="${esc(value)}">${esc(text)}</option>`).join('')}</select>` : `<input name="${name}" type="text" maxlength="120" required placeholder="${esc(label)}">`}</label>`; }
 function openModal(kind) {
@@ -109,7 +109,7 @@ $('#import-form').addEventListener('submit', async event => {
   const file = event.currentTarget.elements.report.files[0];
   if (!file || file.size > 1_800_000) { $('#import-error').textContent = 'Escolha um arquivo menor que 1,8 MB.'; return; }
   try {
-    const { report } = normalizeScannerReport(JSON.parse(await file.text()));
+    const { report } = normalizeScannerReport(parseScannerText(await file.text()));
     const result = await api('/api/import/sarif', { method: 'POST', body: JSON.stringify({ projectId: event.currentTarget.elements.projectId.value, report }) });
     $('#import-modal').close(); event.currentTarget.reset(); await load();
     alert(`${result.imported} achado(s) importado(s). ${result.skipped} ignorado(s).`);
