@@ -2,7 +2,9 @@
 
 Central aberta para acompanhar riscos de segurança por empresa e projeto. **Nome provisório e produto em desenvolvimento.**
 
-**[Demonstração pública](https://trabalhogh.github.io/scorpion-web-security/)** · [Código no GitHub](https://github.com/TrabalhoGh/scorpion-web-security)
+**[Demonstração pública](https://trabalhogh.github.io/scorpion-web-security/)** · [Vídeo demonstrativo](https://trabalhogh.github.io/scorpion-web-security/demo.mp4) · [Código no GitHub](https://github.com/TrabalhoGh/scorpion-web-security)
+
+Código sob [licença MIT](LICENSE). O uso das marcas e nomes de ferramentas citadas não implica parceria ou integração ativa.
 
 ## Estado do produto
 
@@ -22,6 +24,8 @@ npm start
 Abra `http://localhost:3000` para a página pública e `http://localhost:3000/app` para o painel. `PORT` muda a porta. O primeiro acesso ao painel mostra dados demonstrativos. Crie uma conta para ter um espaço vazio e persistente. Os dados ficam em `data.json`, ignorado pelo Git.
 
 Para gerar a demonstração estática do GitHub Pages, rode `npm run build:demo`. O resultado fica em `docs/`, com dados fictícios e ações de escrita desativadas. Essa demonstração não é a aplicação com contas.
+
+O vídeo curto em `demo-video/scorpion-demo.mp4` usa capturas reais dessa demonstração, sem dados de clientes e sem áudio. O roteiro e as capturas estão em `demo-video/`.
 
 ## Importar SARIF
 

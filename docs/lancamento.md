@@ -2,6 +2,7 @@
 
 **Demonstração pública:** https://trabalhogh.github.io/scorpion-web-security/
 **Código:** https://github.com/TrabalhoGh/scorpion-web-security
+**Vídeo demonstrativo:** https://trabalhogh.github.io/scorpion-web-security/demo.mp4
 
 ## Posicionamento
 

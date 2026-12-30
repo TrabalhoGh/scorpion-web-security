@@ -7,11 +7,13 @@ const docs = path.join(root, 'docs');
 fs.mkdirSync(path.join(docs, 'app'), { recursive: true });
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const write = (file, value) => fs.writeFileSync(path.join(docs, file), value);
-write('index.html', read('landing.html').replaceAll('href="/landing.css"', 'href="./landing.css"').replaceAll('href="/app"', 'href="./app/"').replaceAll('href="/"', 'href="./"'));
+write('index.html', read('landing.html').replaceAll('href="/landing.css"', 'href="./landing.css"').replaceAll('href="/app"', 'href="./app/"').replaceAll('href="/demo.mp4"', 'href="./demo.mp4"').replaceAll('src="/demo.mp4"', 'src="./demo.mp4"').replaceAll('poster="/demo-poster.png"', 'poster="./demo-poster.png"').replaceAll('href="/"', 'href="./"'));
 write('app/index.html', read('index.html').replace('src="/app.js"', 'src="../demo-data.js"></script><script src="../app.js"').replace('href="/styles.css"', 'href="../styles.css"').replace('href="/premium.css"', 'href="../premium.css"'));
 write('landing.css', read('landing.css'));
 write('styles.css', read('styles.css'));
 write('premium.css', read('premium.css'));
+fs.copyFileSync(path.join(root, 'demo-video', 'scorpion-demo.mp4'), path.join(docs, 'demo.mp4'));
+fs.copyFileSync(path.join(root, 'demo-video', 'frames', '01-overview.png'), path.join(docs, 'demo-poster.png'));
 write('app.js', read('app.js'));
 write('.nojekyll', '');
 const demo = {
