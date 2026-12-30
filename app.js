@@ -1,3 +1,4 @@
+import { normalizeScannerReport } from './scanner-adapters.js';
 const state = { projects: [], findings: [], organization: null, user: null, mode: 'demo', view: 'overview' };
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -108,7 +109,7 @@ $('#import-form').addEventListener('submit', async event => {
   const file = event.currentTarget.elements.report.files[0];
   if (!file || file.size > 1_800_000) { $('#import-error').textContent = 'Escolha um arquivo menor que 1,8 MB.'; return; }
   try {
-    const report = JSON.parse(await file.text());
+    const { report } = normalizeScannerReport(JSON.parse(await file.text()));
     const result = await api('/api/import/sarif', { method: 'POST', body: JSON.stringify({ projectId: event.currentTarget.elements.projectId.value, report }) });
     $('#import-modal').close(); event.currentTarget.reset(); await load();
     alert(`${result.imported} achado(s) importado(s). ${result.skipped} ignorado(s).`);

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import fs from 'node:fs';
 import path from 'node:path';
+import { normalizeScannerReport } from './scanner-adapters.js';
 
 const dataFile = path.join(process.cwd(), `.scorpion-test-${process.pid}.json`);
 process.env.SCORPION_DATA_FILE = dataFile;
@@ -35,6 +36,11 @@ test('demonstração é somente leitura e contas ficam isoladas', async () => {
     const sarif = { version: '2.1.0', runs: [{ tool: { driver: { name: 'Semgrep' } }, results: [{ ruleId: 'test.rule', level: 'error', message: { text: 'Código vulnerável' }, locations: [{ physicalLocation: { artifactLocation: { uri: 'src/a.js' } } }] }] }] };
     assert.equal((await call('POST', '/api/import/sarif', { projectId: project.body.id, report: sarif }, cookieA)).body.imported, 1);
     assert.equal((await call('POST', '/api/import/sarif', { projectId: project.body.id, report: sarif }, cookieA)).body.skipped, 1);
-    assert.equal((await call('GET', '/api/bootstrap', null, cookieA)).body.findings.length, 2);
+    const trivy = normalizeScannerReport({ Results: [{ Target: 'api:latest', Vulnerabilities: [{ VulnerabilityID: 'CVE-0000-0001', PkgName: 'libfoo', Severity: 'CRITICAL' }] }] }).report;
+    assert.equal((await call('POST', '/api/import/sarif', { projectId: project.body.id, report: trivy }, cookieA)).body.imported, 1);
+    const imported = (await call('GET', '/api/bootstrap', null, cookieA)).body.findings;
+    assert.equal(imported.length, 3);
+    assert.equal(imported[0].severity, 'Crítica');
+    assert.equal(imported[0].source, 'Trivy');
   } finally { if (fs.existsSync(dataFile)) fs.unlinkSync(dataFile); }
 });

@@ -15,6 +15,7 @@ write('premium.css', read('premium.css'));
 fs.copyFileSync(path.join(root, 'demo-video', 'scorpion-demo.mp4'), path.join(docs, 'demo.mp4'));
 fs.copyFileSync(path.join(root, 'demo-video', 'frames', '01-overview.png'), path.join(docs, 'demo-poster.png'));
 write('app.js', read('app.js'));
+write('scanner-adapters.js', read('scanner-adapters.js'));
 write('.nojekyll', '');
 const demo = {
   mode: 'demo', user: null, organization: { id: 'demo', name: 'Acme Tecnologia' },

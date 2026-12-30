@@ -15,6 +15,7 @@ jobs:
       - run: npm test
       - run: npm run build:demo
       - run: npm run build:hosted
-      - run: git diff --exit-code -- docs/app.js docs/app/index.html docs/beta/index.html docs/demo-data.js docs/demo.mp4 docs/demo-poster.png docs/hosted.js docs/index.html docs/landing.css docs/styles.css docs/premium.css
+      - run: git diff --exit-code -- docs/app.js docs/app/index.html docs/beta/index.html docs/demo-data.js docs/demo.mp4 docs/demo-poster.png docs/hosted.js docs/index.html docs/landing.css docs/scanner-adapters.js docs/styles.css docs/premium.css
       - run: node --check app.js
+      - run: node --check scanner-adapters.js
       - run: node --check platform.js

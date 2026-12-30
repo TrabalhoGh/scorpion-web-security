@@ -44,8 +44,10 @@ async function importSarif({ projectId, report }) {
       const raw = new TextEncoder().encode(`${source}|${projectId}|${result.ruleId || ''}|${location}|${title}`);
       const fingerprint = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', raw)), b => b.toString(16).padStart(2, '0')).join('');
       if (seen.has(fingerprint)) { skipped++; continue; } seen.add(fingerprint);
-      const severity = result.level === 'error' ? 'Alta' : result.level === 'warning' ? 'Média' : 'Baixa';
-      const { error } = await supabase.from('findings').insert({ organization_id: organization.id, project_id: projectId, title, category: 'Código e dependências', severity, status: 'Aberto', source, fingerprint });
+      const inferred = result.level === 'error' ? 'Alta' : result.level === 'warning' ? 'Média' : 'Baixa';
+      const severity = ['Crítica', 'Alta', 'Média', 'Baixa'].includes(result.properties?.scorpionSeverity) ? result.properties.scorpionSeverity : inferred;
+      const category = ['Código e dependências', 'Testes dinâmicos', 'Segredos e acessos', 'Nuvem e contêineres', 'Conformidade'].includes(result.properties?.scorpionCategory) ? result.properties.scorpionCategory : 'Código e dependências';
+      const { error } = await supabase.from('findings').insert({ organization_id: organization.id, project_id: projectId, title, category, severity, status: 'Aberto', source, fingerprint });
       if (error?.code === '23505') skipped++; else if (error) throw Error(error.message); else imported++;
     }
   }
