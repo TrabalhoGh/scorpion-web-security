@@ -29,7 +29,7 @@ Para gerar a demonstração estática do GitHub Pages, rode `npm run build:demo`
 
 O vídeo curto em `demo-video/scorpion-demo.mp4` usa capturas reais dessa demonstração, sem dados de clientes e sem áudio. O roteiro e as capturas estão em `demo-video/`.
 
-O símbolo da marca está em `assets/brand-mark.svg`. `npm run build:brand` gera a versão PNG usada no vídeo. O nome comercial ainda é provisório.
+O logotipo escolhido está em `assets/logo-concept.png`. `npm run build:brand` copia essa imagem para `assets/brand-mark.png`, usada no site, painel e vídeo. O nome comercial ainda é provisório.
 
 ## Importar SARIF
 

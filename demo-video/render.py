@@ -32,6 +32,7 @@ def title(text, subtitle):
     image = base()
     draw = ImageDraw.Draw(image)
     mark = Image.open(ROOT.parent / 'assets' / 'brand-mark.png').convert('RGBA')
+    mark = mark.crop(mark.getbbox())
     mark.thumbnail((70, 70), Image.Resampling.LANCZOS)
     image.paste(mark, (58, 46), mark)
     draw.text((143, 66), 'SCORPION WEB SECURITY', font=font(23, True), fill='white')
