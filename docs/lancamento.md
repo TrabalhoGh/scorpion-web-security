@@ -1,6 +1,6 @@
 # Plano de lançamento
 
-**Demonstração pública:** https://trabalhogh.github.io/scorpion-web-security/  
+**Demonstração pública:** https://trabalhogh.github.io/scorpion-web-security/
 **Código:** https://github.com/TrabalhoGh/scorpion-web-security
 
 ## Posicionamento
@@ -32,11 +32,11 @@ Nunca use dados de clientes na demonstração pública. Em vídeo ou captura, ma
 
 ### Anúncio curto
 
-> Estou construindo o Scorpion Web Security, uma central aberta para organizar achados de segurança por projeto e prioridade. A primeira versão já tem demo, contas separadas por empresa e importação SARIF. O produto ainda está em desenvolvimento; estou abrindo o código para receber feedback técnico de PMEs, consultorias e equipes de segurança.
+> Estou construindo o Scorpion Web Security, uma central para organizar achados de segurança por projeto e prioridade. A primeira versão já tem demo, contas separadas por empresa e importação SARIF. O produto ainda está em desenvolvimento; o código está público para receber feedback técnico de PMEs, consultorias e equipes de segurança.
 
 ### Post técnico
 
-> Um problema recorrente em AppSec é transformar resultados de ferramentas em trabalho de correção. Comecei o Scorpion Web Security por esse fluxo: projeto → achado → severidade → status. O protótipo aceita SARIF 2.1.0 e separa os dados por empresa. Ainda não há conectores automáticos nem ambiente de produção para dados sensíveis. O código está aberto para revisão e contribuições.
+> Um problema recorrente em AppSec é transformar resultados de ferramentas em trabalho de correção. Comecei o Scorpion Web Security por esse fluxo: projeto → achado → severidade → status. O protótipo aceita SARIF 2.1.0 e separa os dados por empresa. Ainda não há conectores automáticos nem ambiente de produção para dados sensíveis. O código está público para revisão e contribuições.
 
 ### Convite para entrevistas
 

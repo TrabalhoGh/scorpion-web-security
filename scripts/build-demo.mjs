@@ -8,9 +8,10 @@ fs.mkdirSync(path.join(docs, 'app'), { recursive: true });
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const write = (file, value) => fs.writeFileSync(path.join(docs, file), value);
 write('index.html', read('landing.html').replaceAll('href="/landing.css"', 'href="./landing.css"').replaceAll('href="/app"', 'href="./app/"').replaceAll('href="/"', 'href="./"'));
-write('app/index.html', read('index.html').replace('src="/app.js"', 'src="../demo-data.js"></script><script src="../app.js"').replace('href="/styles.css"', 'href="../styles.css"'));
+write('app/index.html', read('index.html').replace('src="/app.js"', 'src="../demo-data.js"></script><script src="../app.js"').replace('href="/styles.css"', 'href="../styles.css"').replace('href="/premium.css"', 'href="../premium.css"'));
 write('landing.css', read('landing.css'));
 write('styles.css', read('styles.css'));
+write('premium.css', read('premium.css'));
 write('app.js', read('app.js'));
 write('.nojekyll', '');
 const demo = {

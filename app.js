@@ -9,7 +9,7 @@ const controls = [
   { icon: '◇', title: 'Conformidade', text: 'Organize evidências e ações alinhadas às boas práticas e à legislação.', tools: 'OWASP Top 10 · Zero Trust · LGPD' }
 ];
 const sevColor = { 'Crítica': '#e96a63', 'Alta': '#f39a5c', 'Média': '#dfbe58', 'Baixa': '#68a5c8' };
-async function api(url, options = {}) { if (window.SCORPION_STATIC_DEMO) { if (url === '/api/bootstrap') return structuredClone(window.SCORPION_STATIC_DEMO); throw Error('A demonstração pública é somente leitura. O código está disponível no GitHub.'); } const response = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options }); const data = await response.json(); if (!response.ok) throw Error(data.error || 'Falha na solicitação'); return data; }
+async function api(url, options = {}) { if (window.SCORPION_STATIC_DEMO) { if (url === '/api/bootstrap') return structuredClone(window.SCORPION_STATIC_DEMO); throw Error('A demonstração pública é somente leitura. O código está disponível no GitHub.'); } if (window.SCORPION_HOSTED_ADAPTER) return window.SCORPION_HOSTED_ADAPTER(url, options); const response = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options }); const data = await response.json(); if (!response.ok) throw Error(data.error || 'Falha na solicitação'); return data; }
 async function load() { Object.assign(state, await api('/api/bootstrap')); render(); }
 function projectName(id) { return state.projects.find(p => p.id === id)?.name || 'Projeto'; }
 function activeFindings() { return state.findings.filter(f => f.status !== 'Resolvido'); }
@@ -91,7 +91,7 @@ $('#close-auth').onclick = () => $('#auth-modal').close();
 $('#switch-auth').onclick = () => { const next = $('#auth-modal').dataset.mode === 'register' ? 'login' : 'register'; $('#auth-modal').close(); openAuth(next); };
 $('#auth-form').addEventListener('submit', async event => {
   event.preventDefault(); const mode = $('#auth-modal').dataset.mode;
-  try { await api(`/api/auth/${mode}`, { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))) }); $('#auth-modal').close(); await load(); navigate('overview'); }
+  try { const result = await api(`/api/auth/${mode}`, { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))) }); $('#auth-modal').close(); await load(); navigate('overview'); if (result.pending) alert('Confira seu email e confirme a conta antes de entrar.'); }
   catch (error) { $('#auth-error').textContent = error.message; }
 });
 $('#import-sarif').onclick = () => {

@@ -10,8 +10,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+      - run: npm ci
       - run: npm test
       - run: npm run build:demo
-      - run: git diff --exit-code -- docs/app.js docs/app/index.html docs/demo-data.js docs/index.html docs/landing.css docs/styles.css
+      - run: git diff --exit-code -- docs/app.js docs/app/index.html docs/demo-data.js docs/index.html docs/landing.css docs/styles.css docs/premium.css
       - run: node --check app.js
       - run: node --check platform.js

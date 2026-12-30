@@ -6,13 +6,13 @@ Central aberta para acompanhar riscos de segurança por empresa e projeto. **Nom
 
 ## Estado do produto
 
-Já funciona: página de apresentação, demonstração somente leitura, cadastro e login, espaços isolados por empresa, projetos, achados, filtros, atualização de status, trilha de auditoria interna e importação de relatórios SARIF 2.1.0. A importação deduplica por ferramenta, projeto, regra, arquivo e título.
+Já funciona: página de apresentação, demonstração pública somente leitura, cadastro e login na versão local, espaços isolados por empresa, projetos, achados, filtros, atualização de status, trilha de auditoria interna e importação de relatórios SARIF 2.1.0. A importação deduplica por ferramenta, projeto, regra, arquivo e título. A infraestrutura hospedada está em preparação e ainda não está aberta para cadastro público.
 
-Ainda não funciona: execução automática de scanners, conectores diretos, equipes e convites, recuperação e verificação de email, relatórios, faturamento e hospedagem de produção. Os nomes das ferramentas na interface indicam fontes possíveis, não conexões ativas.
+Ainda não funciona: execução automática de scanners, conectores diretos, equipes e convites, recuperação de senha na versão local, relatórios, faturamento e hospedagem de produção. Os nomes das ferramentas na interface indicam fontes possíveis, não conexões ativas.
 
 ## Executar localmente
 
-Requer Node.js 20 ou superior. Não há dependências externas.
+Requer Node.js 20 ou superior. A versão local usa apenas módulos nativos; as dependências do projeto preparam a versão hospedada.
 
 ```bash
 npm test
