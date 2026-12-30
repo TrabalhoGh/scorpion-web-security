@@ -8,7 +8,7 @@ Código sob [licença MIT](LICENSE). O uso das marcas e nomes de ferramentas cit
 
 ## Estado do produto
 
-Já funciona: página de apresentação, demonstração pública somente leitura, cadastro e login na versão local, espaços isolados por empresa, projetos, achados, filtros, atualização de status, trilha de auditoria interna e importação de relatórios SARIF 2.1.0. A importação deduplica por ferramenta, projeto, regra, arquivo e título. A infraestrutura hospedada está em preparação e ainda não está aberta para cadastro público.
+Já funciona: página de apresentação, demonstração pública somente leitura, cadastro e login na versão local, espaços isolados por empresa, projetos, achados, filtros, atualização de status, trilha de auditoria interna e importação de relatórios SARIF 2.1.0. A importação deduplica por ferramenta, projeto, regra, arquivo e título. A versão hospedada em `/beta/` está em validação e ainda não deve receber dados reais.
 
 Ainda não funciona: execução automática de scanners, conectores diretos, equipes e convites, recuperação de senha na versão local, relatórios, faturamento e hospedagem de produção. Os nomes das ferramentas na interface indicam fontes possíveis, não conexões ativas.
 
@@ -24,6 +24,8 @@ npm start
 Abra `http://localhost:3000` para a página pública e `http://localhost:3000/app` para o painel. `PORT` muda a porta. O primeiro acesso ao painel mostra dados demonstrativos. Crie uma conta para ter um espaço vazio e persistente. Os dados ficam em `data.json`, ignorado pelo Git.
 
 Para gerar a demonstração estática do GitHub Pages, rode `npm run build:demo`. O resultado fica em `docs/`, com dados fictícios e ações de escrita desativadas. Essa demonstração não é a aplicação com contas.
+
+`npm run build:hosted` gera a beta hospedada em `docs/beta/`. O cliente usa Supabase Auth e tabelas com RLS por proprietário. A chave no bundle é pública e não concede acesso anônimo às tabelas. O esquema versionado está em `supabase/schema.sql`. O cadastro hospedado ainda precisa de validação completa com uma conta confirmada e teste entre duas contas.
 
 O vídeo curto em `demo-video/scorpion-demo.mp4` usa capturas reais dessa demonstração, sem dados de clientes e sem áudio. O roteiro e as capturas estão em `demo-video/`.
 
