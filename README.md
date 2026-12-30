@@ -8,7 +8,7 @@ Código sob [licença MIT](LICENSE). O uso das marcas e nomes de ferramentas cit
 
 ## Estado do produto
 
-Já funciona: página de apresentação, demonstração pública somente leitura, cadastro e login na versão local, espaços isolados por empresa, projetos, achados, filtros, atualização de status, exportação CSV e importação de relatórios SARIF 2.1.0, Semgrep, Trivy, ZAP, Snyk, SonarQube, GuardDuty e Falco. A importação mostra uma prévia, limita cada operação a 200 resultados e deduplica por ferramenta, projeto, regra, local e título. A versão hospedada em `/beta/` está em validação e ainda não deve receber dados reais.
+Já funciona: página de apresentação, demonstração pública somente leitura, cadastro e login na versão local, espaços isolados por empresa, projetos, achados, filtros, ficha de cada achado, atualização de status, exportação CSV e importação de relatórios SARIF 2.1.0, Semgrep, Trivy, ZAP, Snyk, SonarQube, GuardDuty e Falco. A importação mostra uma prévia, limita cada operação a 200 resultados e deduplica por ferramenta, projeto, regra, local e título. A versão hospedada em `/beta/` está em validação e ainda não deve receber dados reais.
 
 Ainda não funciona: execução automática de scanners, conectores diretos, equipes e convites, recuperação de senha na versão local, relatórios, faturamento e hospedagem de produção. Os nomes das ferramentas na interface indicam fontes possíveis, não conexões ativas.
 

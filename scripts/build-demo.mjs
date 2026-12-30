@@ -8,7 +8,7 @@ fs.mkdirSync(path.join(docs, 'app'), { recursive: true });
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const write = (file, value) => fs.writeFileSync(path.join(docs, file), value);
 write('index.html', read('landing.html').replaceAll('href="/landing.css?v=3"', 'href="./landing.css?v=3"').replaceAll('href="/app"', 'href="./app/"').replaceAll('href="/demo.mp4"', 'href="./demo.mp4"').replaceAll('src="/demo.mp4"', 'src="./demo.mp4"').replaceAll('poster="/demo-poster.png"', 'poster="./demo-poster.png"').replaceAll('href="/brand-mark.png"', 'href="./brand-mark.png"').replaceAll('src="/brand-mark.png"', 'src="./brand-mark.png"').replaceAll('href="/"', 'href="./"'));
-write('app/index.html', read('index.html').replace('src="/app.js"', 'src="../demo-data.js"></script><script src="../app.js"').replace('href="/styles.css"', 'href="../styles.css"').replace('href="/premium.css?v=5"', 'href="../premium.css?v=5"').replaceAll('href="/brand-mark.png"', 'href="../brand-mark.png"').replaceAll('src="/brand-mark.png"', 'src="../brand-mark.png"'));
+write('app/index.html', read('index.html').replace('src="/app.js"', 'src="../demo-data.js"></script><script src="../app.js"').replace('href="/styles.css"', 'href="../styles.css"').replace('href="/premium.css?v=6"', 'href="../premium.css?v=6"').replaceAll('href="/brand-mark.png"', 'href="../brand-mark.png"').replaceAll('src="/brand-mark.png"', 'src="../brand-mark.png"'));
 write('landing.css', read('landing.css'));
 write('styles.css', read('styles.css'));
 write('premium.css', read('premium.css'));

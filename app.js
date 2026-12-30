@@ -50,7 +50,16 @@ function visibleFindings() {
 }
 function renderFindings() {
   const filtered = visibleFindings();
-  $('#findings-table').innerHTML = `<div class="table-head"><span>Achado</span><span>Projeto</span><span>Severidade</span><span>Origem</span><span>Status</span></div>${filtered.map(f => `<div class="table-row"><div class="finding-title">${esc(f.title)}<span class="finding-sub">${esc(f.category)}</span></div><span>${esc(projectName(f.projectId))}</span><span class="badge ${f.severity}">${f.severity}</span><span title="${esc(f.source)}">${esc(f.source)}</span><select data-finding="${esc(f.id)}" aria-label="Status de ${esc(f.title)}" ${window.SCORPION_STATIC_DEMO ? 'disabled' : ''}>${['Aberto', 'Em análise', 'Resolvido'].map(s => `<option ${s === f.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('') || '<div class="empty">Nenhum achado encontrado.</div>'}`;
+  $('#findings-table').innerHTML = `<div class="table-head"><span>Achado</span><span>Projeto</span><span>Severidade</span><span>Origem</span><span>Status</span></div>${filtered.map(f => `<div class="table-row"><div class="finding-title"><button class="finding-open" data-open-finding="${esc(f.id)}" aria-label="Abrir ficha de ${esc(f.title)}">${esc(f.title)} <span aria-hidden="true">↗</span></button><span class="finding-sub">${esc(f.category)}</span></div><span>${esc(projectName(f.projectId))}</span><span class="badge ${f.severity}">${f.severity}</span><span title="${esc(f.source)}">${esc(f.source)}</span><select data-finding="${esc(f.id)}" aria-label="Status de ${esc(f.title)}" ${window.SCORPION_STATIC_DEMO ? 'disabled' : ''}>${['Aberto', 'Em análise', 'Resolvido'].map(s => `<option ${s === f.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('') || '<div class="empty">Nenhum achado encontrado.</div>'}`;
+}
+function openFinding(id) {
+  const finding = state.findings.find(item => item.id === id);
+  if (!finding) return;
+  $('#detail-title').textContent = finding.title;
+  const date = new Date(finding.createdAt);
+  const created = Number.isNaN(date.valueOf()) ? 'Data indisponível' : date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+  $('#detail-content').innerHTML = `<div class="detail-summary"><span class="badge ${esc(finding.severity)}">${esc(finding.severity)}</span><span class="detail-status">${esc(finding.status)}</span></div><dl class="detail-facts"><div><dt>Projeto</dt><dd>${esc(projectName(finding.projectId))}</dd></div><div><dt>Área</dt><dd>${esc(finding.category)}</dd></div><div><dt>Origem</dt><dd>${esc(finding.source)}</dd></div><div><dt>Registrado em</dt><dd>${esc(created)}</dd></div></dl><div class="detail-note"><strong>Próximo passo</strong><p>Valide o resultado na ferramenta de origem, avalie o impacto no projeto e acompanhe o status na lista de achados.</p></div><p class="detail-disclaimer">Esta ficha reúne os dados armazenados. O relatório original e suas evidências não são preservados pela plataforma.</p>`;
+  $('#finding-detail').showModal();
 }
 function renderProjects() { $('#projects-list').innerHTML = state.projects.map(p => `<article class="project-card"><div class="project-icon">▧</div><h2>${esc(p.name)}</h2><p>${esc(p.environment)} · ${esc(p.status)}</p><footer><span>${state.findings.filter(f => f.projectId === p.id && f.status !== 'Resolvido').length} riscos ativos</span><strong>● Monitorado</strong></footer></article>`).join(''); }
 function renderControls() { $('#controls-list').innerHTML = controls.map(c => `<article class="control-card"><div class="control-icon">${c.icon}</div><h2>${c.title}</h2><p>${c.text}</p><span class="integration-state">${c.importable ? 'Importação de relatório' : 'Referências de trabalho'}</span><small>${c.tools}</small></article>`).join(''); }
@@ -83,6 +92,8 @@ $('#findings-table').addEventListener('change', async event => {
   try { await api(`/api/findings/${encodeURIComponent(select.dataset.finding)}`, { method: 'PATCH', body: JSON.stringify({ status: select.value }) }); await load(); }
   catch (error) { alert(error.message); await load(); }
 });
+$('#findings-table').addEventListener('click', event => { const button = event.target.closest('[data-open-finding]'); if (button) openFinding(button.dataset.openFinding); });
+$('#close-detail').onclick = $('#detail-done').onclick = () => $('#finding-detail').close();
 ['search', 'severity-filter', 'status-filter'].forEach(id => $(`#${id}`).addEventListener(id === 'search' ? 'input' : 'change', renderFindings));
 $('#export-csv').onclick = () => {
   const csv = createFindingsCsv(visibleFindings(), state.projects);
