@@ -6,6 +6,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .brand{font-size:16px;padding:0 10px 34px;letter-spacing:.12em}
 .brand-mark{width:42px;height:42px;border-radius:12px}
 .brand-logo{width:44px;height:44px;display:block;flex:none}
+.brand-logo{background:#d8f4e7;border-radius:11px;padding:2px}
 .brand small{font-size:10px;letter-spacing:.18em}
 .workspace{padding:13px;margin-bottom:36px;border-radius:12px;background:#19393a}
 .workspace-avatar{width:38px;height:38px;font-size:16px}
